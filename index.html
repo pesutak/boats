@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boat Platform Dashboard 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --card: #151e2d;
+  --card2: #1c2840;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8edf5;
+  --muted: #8899aa;
+  --accent: #3b82f6;
+  --accent2: #06b6d4;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* ── Typography ── */
+h1{font-size:clamp(1.6rem,5vw,2.6rem);font-weight:800;letter-spacing:-0.02em;line-height:1.15}
+h2{font-size:clamp(1.15rem,3vw,1.55rem);font-weight:700;letter-spacing:-0.01em}
+h3{font-size:1rem;font-weight:600}
+
+/* ── Layout ── */
+.container{max-width:1280px;margin:0 auto;padding:0 16px}
+.section{padding:48px 0}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:10px}
+
+/* ── Hero ── */
+.hero{position:relative;overflow:hidden;padding:72px 0 60px;text-align:center}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.22),transparent),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(6,182,212,.14),transparent);pointer-events:none}
+.hero-badge{display:inline-block;background:rgba(59,130,246,.18);border:1px solid rgba(59,130,246,.35);color:var(--accent);padding:5px 14px;border-radius:99px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:22px}
+.hero h1 span{background:linear-gradient(135deg,#3b82f6,#06b6d4 60%,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--muted);font-size:1.05rem;max-width:580px;margin:14px auto 0}
+.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:36px}
+.hero-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 22px;text-align:center}
+.hero-stat strong{display:block;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-stat span{font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Nav Tabs ── */
+.nav-wrap{position:sticky;top:0;z-index:100;background:rgba(10,14,26,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 16px}
+.nav-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;max-width:1280px;margin:0 auto}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{flex:none;padding:14px 18px;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;letter-spacing:.01em}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-tab:hover{color:var(--text)}
+
+/* ── Panels ── */
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── Filters ── */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center}
+.filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:99px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.filter-label{font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+
+/* ── Platform Cards Grid ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.platform-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative}
+.platform-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.platform-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(59,130,246,.3)}
+.card-accent{height:3px;width:100%}
+.card-body{padding:18px}
+.card-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.card-title{flex:1}
+.card-title h3{font-size:.95rem;font-weight:700;margin-bottom:2px}
+.card-title p{font-size:.73rem;color:var(--muted)}
+.card-badge{font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:.05em;text-transform:uppercase;margin-top:4px;display:inline-block}
+.badge-leader{background:rgba(16,185,129,.2);color:#10b981;border:1px solid rgba(16,185,129,.3)}
+.badge-eu{background:rgba(59,130,246,.2);color:#3b82f6;border:1px solid rgba(59,130,246,.3)}
+.badge-new{background:rgba(245,158,11,.2);color:#f59e0b;border:1px solid rgba(245,158,11,.3)}
+.badge-niche{background:rgba(139,92,246,.2);color:#8b5cf6;border:1px solid rgba(139,92,246,.3)}
+.badge-trad{background:rgba(148,163,184,.2);color:#94a3b8;border:1px solid rgba(148,163,184,.3)}
+
+.card-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.metric{background:var(--bg3);border-radius:var(--radius-sm);padding:8px 10px;text-align:center}
+.metric strong{display:block;font-size:.95rem;font-weight:800}
+.metric span{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+
+/* Connectivity bar */
+.connectivity-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.conn-label{font-size:.72rem;color:var(--muted);width:90px;flex-shrink:0}
+.conn-bar-wrap{flex:1;background:var(--bg3);border-radius:99px;height:6px;overflow:hidden}
+.conn-bar{height:6px;border-radius:99px;transition:width 1s ease}
+.conn-score{font-size:.75rem;font-weight:700;width:28px;text-align:right;flex-shrink:0}
+
+.card-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.pill{font-size:.65rem;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:3px 9px;color:var(--muted)}
+.pill.green{background:rgba(16,185,129,.12);color:#10b981;border-color:rgba(16,185,129,.25)}
+.pill.yellow{background:rgba(245,158,11,.12);color:#f59e0b;border-color:rgba(245,158,11,.25)}
+.pill.blue{background:rgba(59,130,246,.12);color:#3b82f6;border-color:rgba(59,130,246,.25)}
+.pill.purple{background:rgba(139,92,246,.12);color:#8b5cf6;border-color:rgba(139,92,246,.25)}
+
+/* ── Comparison Table ── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:800px}
+thead{position:sticky;top:0}
+th{background:var(--card2);padding:12px 16px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;white-space:nowrap;border-bottom:1px solid var(--border)}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--text)}
+th .sort-icon{margin-left:4px;opacity:.4}
+th.asc .sort-icon::after{content:'↑'}
+th.desc .sort-icon::after{content:'↓'}
+th:not(.asc):not(.desc) .sort-icon::after{content:'↕'}
+td{padding:11px 16px;font-size:.82rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.025)}
+.td-platform{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.td-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.td-num{font-weight:700;font-variant-numeric:tabular-nums}
+.td-check{font-size:1rem}
+.stars{color:var(--yellow);letter-spacing:-1px}
+
+/* Score dots */
+.score-dots{display:flex;gap:3px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bg3)}
+.dot.filled{background:currentColor}
+
+/* ── Radar Section ── */
+.radar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.radar-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;align-items:center}
+.radar-card h3{font-size:.88rem;font-weight:700;margin-bottom:4px;text-align:center}
+.radar-card p{font-size:.72rem;color:var(--muted);margin-bottom:14px;text-align:center}
+.radar-wrap{position:relative;width:100%;max-width:260px}
+
+/* ── Connectivity Deep Dive ── */
+.connectivity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.conn-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.conn-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.conn-card-name{font-weight:700;font-size:.92rem}
+.conn-score-badge{font-size:.8rem;font-weight:800;padding:4px 12px;border-radius:99px}
+.score-5{background:rgba(16,185,129,.2);color:#10b981}
+.score-4{background:rgba(59,130,246,.2);color:#3b82f6}
+.score-3{background:rgba(245,158,11,.2);color:#f59e0b}
+.score-2{background:rgba(239,68,68,.2);color:#ef4444}
+.conn-feature{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.78rem}
+.conn-feature:last-child{border-bottom:none}
+.conn-feature-icon{width:20px;text-align:center;flex-shrink:0}
+.conn-feature-text{flex:1;color:var(--muted)}
+.conn-feature-text strong{color:var(--text);font-weight:600}
+.feature-yes{color:var(--green)}
+.feature-no{color:var(--red)}
+.feature-partial{color:var(--yellow)}
+
+/* ── Market Insights ── */
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.insight-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.insight-card h3{font-size:.88rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.insight-icon{font-size:1.1rem}
+.insight-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.insight-list li{font-size:.8rem;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.insight-list li::before{content:'→';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* Bar chart panel */
+.bar-section{margin-bottom:36px}
+.bar-section h3{font-size:.9rem;font-weight:700;margin-bottom:14px;color:var(--muted)}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-name{width:130px;font-size:.78rem;font-weight:600;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-outer{flex:1;background:var(--bg3);border-radius:99px;height:10px;overflow:hidden}
+.bar-inner{height:10px;border-radius:99px;transition:width 1.2s ease}
+.bar-val{font-size:.75rem;font-weight:700;width:70px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── B2B ── */
+.b2b-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.b2b-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.b2b-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.b2b-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.b2b-score-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.b2b-score-label{font-size:.72rem;color:var(--muted);width:80px}
+.b2b-bar{flex:1;background:var(--bg3);border-radius:99px;height:6px;overflow:hidden}
+.b2b-bar-fill{height:6px;border-radius:99px}
+.b2b-features-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.b2b-feat{font-size:.75rem;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
+.b2b-feat::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+
+/* ── Destinations Heatmap (simplified) ── */
+.dest-regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.dest-region{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.dest-region h4{font-size:.82rem;font-weight:700;margin-bottom:10px}
+.dest-platform-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:.75rem}
+.dest-platform-row:last-child{border-bottom:none}
+.dest-strength{display:flex;gap:3px}
+.dest-block{width:10px;height:10px;border-radius:2px;background:var(--bg3)}
+.dest-block.on{background:currentColor}
+
+/* ── Payment Section ── */
+.payment-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.payment-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.payment-methods-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pm-tag{font-size:.67rem;padding:3px 8px;border-radius:99px;font-weight:600;background:var(--bg3);border:1px solid var(--border);color:var(--muted)}
+.fee-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.78rem}
+.fee-row:last-child{border-bottom:none}
+.fee-label{color:var(--muted)}
+.fee-val{font-weight:700}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+@media(min-width:640px){.modal-overlay{align-items:center;padding:20px}}
+.modal{background:var(--bg2);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s ease;border:1px solid var(--border)}
+@media(min-width:640px){.modal{border-radius:var(--radius);transform:translateY(40px)}}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-header{padding:20px 20px 0;position:sticky;top:0;background:var(--bg2);z-index:1;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:0;display:flex;justify-content:space-between;align-items:flex-start}
+.modal-close{background:var(--bg3);border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.modal-close:hover{color:var(--text);background:var(--card2)}
+.modal-body{padding:20px}
+
+/* ── Compare Panel ── */
+.compare-select-info{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px;font-size:.82rem;color:var(--muted);text-align:center}
+.compare-select-info strong{color:var(--text)}
+.compare-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.compare-chip{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:.78rem;font-weight:600}
+.chip-remove{cursor:pointer;color:var(--muted);font-size:.9rem;line-height:1;margin-left:2px}
+.chip-remove:hover{color:var(--red)}
+#compareBtn{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 20px;font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .2s}
+#compareBtn:disabled{opacity:.4;cursor:not-allowed}
+.compare-table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+.compare-table{width:100%;border-collapse:collapse;min-width:500px}
+.compare-table th{background:var(--card2);padding:10px 14px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;border-bottom:1px solid var(--border)}
+.compare-table th:first-child{text-align:left;width:140px}
+.compare-table td{padding:9px 14px;font-size:.8rem;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.compare-table td:first-child{text-align:left;font-size:.75rem;color:var(--muted);font-weight:600}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table .winner{color:var(--green);font-weight:800}
+
+/* ── Responsive tweaks ── */
+@media(max-width:640px){
+  .section{padding:32px 0}
+  .hero{padding:48px 0 40px}
+  th,td{padding:9px 12px}
+  .bar-name{width:100px}
+}
+
+/* ── Tooltip ── */
+.tooltip{position:relative;cursor:help}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1c2840;color:var(--text);font-size:.7rem;white-space:nowrap;padding:5px 10px;border-radius:6px;border:1px solid var(--border);pointer-events:none;opacity:0;transition:opacity .2s;z-index:50}
+.tooltip:hover::after{opacity:1}
+
+/* ── Legend ── */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+
+/* scroll fade-in */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease both}
+
+/* Print-safe scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-badge">Globálny prieskum 2026</div>
+    <h1>Boat Platform <span>Comparison Dashboard</span></h1>
+    <p>Komplexná analýza 9 globálnych platforiem pre prenájom lodí — rezervácie, platby, recenzie, B2B a sila online prepojenia medzi zákazníkom a majiteľom.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>9</strong><span>Platformy</span></div>
+      <div class="hero-stat"><strong>450K+</strong><span>Lodí celkovo</span></div>
+      <div class="hero-stat"><strong>184</strong><span>Krajín</span></div>
+      <div class="hero-stat"><strong>20+</strong><span>Metrík</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-wrap">
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-panel="overview">Prehľad</button>
+    <button class="nav-tab" data-panel="connectivity">Konektivita</button>
+    <button class="nav-tab" data-panel="compare">Porovnať</button>
+    <button class="nav-tab" data-panel="table">Tabuľka</button>
+    <button class="nav-tab" data-panel="radar">Radar</button>
+    <button class="nav-tab" data-panel="b2b">B2B</button>
+    <button class="nav-tab" data-panel="payments">Platby</button>
+    <button class="nav-tab" data-panel="destinations">Destinácie</button>
+    <button class="nav-tab" data-panel="insights">Trendy</button>
+  </div>
+</nav>
+
+<!-- PANELS -->
+<main class="container" style="padding-top:32px;padding-bottom:64px">
+
+<!-- ══════════ OVERVIEW PANEL ══════════ -->
+<section id="panel-overview" class="panel active section" style="padding-top:0">
+  <div class="section-label">Platformy</div>
+  <h2 style="margin-bottom:6px">Všetky platformy na jednom mieste</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:22px">Kliknite na kartu pre detail. Farebný pruh = celkové skóre konektivity.</p>
+  <div class="filters">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" data-filter="all">Všetky</button>
+    <button class="filter-btn" data-filter="instant">Instant booking</button>
+    <button class="filter-btn" data-filter="mobile">Mobilná app</button>
+    <button class="filter-btn" data-filter="b2b">Silné B2B</button>
+    <button class="filter-btn" data-filter="eu">EU focus</button>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</section>
+
+<!-- ══════════ CONNECTIVITY PANEL ══════════ -->
+<section id="panel-connectivity" class="panel section" style="padding-top:0">
+  <div class="section-label">Kľúčová metrika</div>
+  <h2 style="margin-bottom:6px">Online prepojenie: Zákazník ↔ Majiteľ</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:28px">Miera, ako priamo a efektívne môže zákazník komunikovať a interagovať s majiteľom/prenajímateľom lode.</p>
+
+  <div class="bar-section fade-up">
+    <h3>Celkové Connectivity skóre (1–5)</h3>
+    <div id="connBars"></div>
+  </div>
+
+  <h3 style="margin:28px 0 14px;font-size:.9rem;color:var(--muted)">Detail funkcií konektivity</h3>
+  <div class="connectivity-grid" id="connGrid"></div>
+</section>
+
+<!-- ══════════ COMPARE PANEL ══════════ -->
+<section id="panel-compare" class="panel section" style="padding-top:0">
+  <div class="section-label">Nástroj</div>
+  <h2 style="margin-bottom:6px">Vlastné porovnanie platforiem</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:20px">Vyberte 2–4 platformy zo zoznamu, potom kliknite Porovnať.</p>
+  <div class="compare-select-info">
+    Vybrané platformy: <strong id="compareCount">0</strong> / 4
+    <div class="compare-chips" id="compareChips"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px" id="comparePlatformBtns"></div>
+    <div style="margin-top:12px">
+      <button id="compareBtn" disabled>Zobraziť porovnanie →</button>
+    </div>
+  </div>
+  <div id="compareResult"></div>
+</section>
+
+<!-- ══════════ TABLE PANEL ══════════ -->
+<section id="panel-table" class="panel section" style="padding-top:0">
+  <div class="section-label">Dáta</div>
+  <h2 style="margin-bottom:14px">Kompletná porovnávacia tabuľka</h2>
+  <div class="table-wrap">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th class="sortable" data-col="name">Platforma <span class="sort-icon"></span></th>
+          <th class="sortable" data-col="boats">Počet lodí <span class="sort-icon"></span></th>
+          <th class="sortable" data-col="countries">Krajiny <span class="sort-icon"></span></th>
+          <th class="sortable" data-col="connectivity">Konektivita <span class="sort-icon"></span></th>
+          <th>Instant</th>
+          <th>App</th>
+          <th class="sortable" data-col="trustpilot">Trustpilot <span class="sort-icon"></span></th>
+          <th>Provízia (own.)</th>
+          <th>B2B</th>
+          <th>Messaging</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ RADAR PANEL ══════════ -->
+<section id="panel-radar" class="panel section" style="padding-top:0">
+  <div class="section-label">Vizualizácia</div>
+  <h2 style="margin-bottom:6px">Radar profily platforiem</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:22px">8 dimenzií výkonu pre každú platformu.</p>
+  <div class="radar-grid" id="radarGrid"></div>
+</section>
+
+<!-- ══════════ B2B PANEL ══════════ -->
+<section id="panel-b2b" class="panel section" style="padding-top:0">
+  <div class="section-label">Pre firmy</div>
+  <h2 style="margin-bottom:6px">B2B & Charterové spoločnosti</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:22px">Hodnotenie platforiem z pohľadu vlastníkov flotíl, charterových spoločností a biznis partnerov.</p>
+  <div class="b2b-grid" id="b2bGrid"></div>
+</section>
+
+<!-- ══════════ PAYMENTS PANEL ══════════ -->
+<section id="panel-payments" class="panel section" style="padding-top:0">
+  <div class="section-label">Finančné podmienky</div>
+  <h2 style="margin-bottom:6px">Platby, poplatky a provízie</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:22px">Prehľad platobných metód, províznych štruktúr a poplatkov pre zákazníkov aj majiteľov.</p>
+  <div class="payment-grid" id="paymentGrid"></div>
+</section>
+
+<!-- ══════════ DESTINATIONS PANEL ══════════ -->
+<section id="panel-destinations" class="panel section" style="padding-top:0">
+  <div class="section-label">Geografické pokrytie</div>
+  <h2 style="margin-bottom:6px">Sila platforiem podľa regiónov</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:22px">Ktorá platforma dominuje vo vašej destináciách?</p>
+
+  <div class="bar-section">
+    <h3>Počet krajín</h3>
+    <div id="countriesBars"></div>
+  </div>
+
+  <div class="bar-section" style="margin-top:28px">
+    <h3>Počet destinácií</h3>
+    <div id="destinationsBars"></div>
+  </div>
+
+  <h3 style="margin:28px 0 14px;font-size:.9rem;color:var(--muted)">Pokrytie regiónov</h3>
+  <div class="dest-regions" id="destRegions"></div>
+</section>
+
+<!-- ══════════ INSIGHTS PANEL ══════════ -->
+<section id="panel-insights" class="panel section" style="padding-top:0">
+  <div class="section-label">Trh 2026</div>
+  <h2 style="margin-bottom:6px">Trendy & Trhové insighty</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:22px">Konsolidácia trhu, technologické trendy a kam smeruje odvetvie prenájmu lodí.</p>
+  <div class="insights-grid" id="insightsGrid"></div>
+
+  <div style="margin-top:32px">
+    <h3 style="margin-bottom:14px;font-size:.9rem;color:var(--muted)">Celkové skóre platforiem (váženiy priemer)</h3>
+    <div id="overallBars"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div id="modalTitle"></div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const platforms = [
+  {
+    id:'getmyboat', name:'GetMyBoat', tagline:'Najväčší globálny marketplace',
+    color:'#3b82f6', boats:180000, countries:184, destinations:9300,
+    founded:2011, hq:'San Francisco, USA',
+    instantBooking:true, mobileApp:true, appDownloads:'500K+', appRating:4.7,
+    commissionOwner:'1.5–14.5%', commissionRenter:'2.5–13%',
+    paymentMethods:['Kreditná karta','PayPal','Bankový prevod'],
+    messaging:5, bookingEase:5, paymentSecurity:5, reviewQuality:5,
+    b2bFeatures:4, mobileExperience:5, customerSupport:4, ownerTools:5,
+    destinationFilter:5, connectivity:5, languages:8, trustpilot:4.2,
+    badge:'leader', badgeText:'Market Leader',
+    b2bList:['Profily charterových spoločností','Sieť kapitánov (USCG)','Správa flotily','Direct Booking API','Analytické nástroje'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Áno – real-time messaging',ok:true},
+      {icon:'⚡',label:'Instant booking',val:'Áno – okamžitá rezervácia',ok:true},
+      {icon:'📞',label:'Live chat podpora',val:'Áno – 24/7 chat & email',ok:true},
+      {icon:'🔔',label:'Push notifikácie',val:'Áno – iOS & Android',ok:true},
+      {icon:'📋',label:'Digitálna zmluva',val:'Áno – online podpis',ok:true},
+      {icon:'💰',label:'Bezpečná platba',val:'Escrow systém',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'500K+ recenzií',ok:true},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'GetMyBoat Guarantee',ok:true},
+    ],
+    notes:'Zlúčenie s Boatsetter v januári 2026 = 180K+ lodí. Najväčší hráč po objeme.',
+    destStrength:{mediterranean:5, caribbean:5, northEurope:4, adriatic:4, asia:4, usa:5},
+    regionFocus:'Globálny (USA, Karibik, Európa)'
+  },
+  {
+    id:'clickandboat', name:'Click&Boat', tagline:'Európsky líder, globálny dosah',
+    color:'#f97316', boats:55000, countries:100, destinations:4000,
+    founded:2013, hq:'Paríž, Francúzsko',
+    instantBooking:true, mobileApp:true, appDownloads:'2.5M', appRating:4.5,
+    commissionOwner:'8–15%', commissionRenter:'6–10%',
+    paymentMethods:['Kreditná karta','PayPal','Apple Pay','Google Pay','Klarna','Bankový prevod'],
+    messaging:4, bookingEase:5, paymentSecurity:5, reviewQuality:4,
+    b2bFeatures:4, mobileExperience:5, customerSupport:4, ownerTools:4,
+    destinationFilter:5, connectivity:4, languages:11, trustpilot:4.3,
+    badge:'eu', badgeText:'EU Leader',
+    b2bList:['Profesionálne flotilové listingy','Affiliate program (6% provízia)','API integrácia','11 jazykov','Klarna B2B platby'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Áno – in-app messaging',ok:true},
+      {icon:'⚡',label:'Instant booking',val:'Áno – prednastavené dátumy',ok:true},
+      {icon:'📞',label:'Live chat podpora',val:'Čiastočne – email + chat',ok:'partial'},
+      {icon:'🔔',label:'Push notifikácie',val:'Áno – 2.5M stiahnutí app',ok:true},
+      {icon:'📋',label:'Digitálna zmluva',val:'Áno',ok:true},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno + Klarna BNPL',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'200K+ recenzií',ok:true},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'Platobná ochrana',ok:true},
+    ],
+    notes:'Kúpila Nautal v 2020. 2.5M stiahnutí app, redesign sept. 2025. Klarna = kúp teraz, zaplať neskôr.',
+    destStrength:{mediterranean:5, caribbean:3, northEurope:4, adriatic:5, asia:3, usa:3},
+    regionFocus:'Európa (Francúzsko, Chorvátsko, Španielsko)'
+  },
+  {
+    id:'boataround', name:'Boataround', tagline:'Globálny charter aggregátor',
+    color:'#06b6d4', boats:26000, countries:72, destinations:1800,
+    founded:2016, hq:'Bratislava, Slovensko',
+    instantBooking:false, mobileApp:true, appDownloads:'100K+', appRating:4.3,
+    commissionOwner:'15–20%', commissionRenter:'0%',
+    paymentMethods:['Kreditná karta','PayPal','Bankový prevod'],
+    messaging:4, bookingEase:3, paymentSecurity:4, reviewQuality:4,
+    b2bFeatures:3, mobileExperience:4, customerSupport:4, ownerTools:3,
+    destinationFilter:4, connectivity:3, languages:6, trustpilot:4.1,
+    badge:'eu', badgeText:'SK Origin',
+    b2bList:['Charterové spoločnosti','Správa flotily','Ochrana zálohy','Bezplatné stornovanie','Aggregátor model'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Áno – cez platformu',ok:true},
+      {icon:'⚡',label:'Instant booking',val:'Obmedzene – request-based',ok:false},
+      {icon:'📞',label:'Live chat podpora',val:'Áno – zákaznícka podpora',ok:true},
+      {icon:'🔔',label:'Push notifikácie',val:'Čiastočne',ok:'partial'},
+      {icon:'📋',label:'Digitálna zmluva',val:'Čiastočne',ok:'partial'},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno + ochrana zálohy',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'50K+ recenzií',ok:true},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'Deposit protection',ok:true},
+    ],
+    notes:'Slovenská platforma, silná v európskom charteri. Aggregátor model – nižšia priama konektivita.',
+    destStrength:{mediterranean:4, caribbean:2, northEurope:3, adriatic:5, asia:2, usa:2},
+    regionFocus:'Európa (Jadrán, Grécko, Španielsko)'
+  },
+  {
+    id:'sailo', name:'Sailo', tagline:'Events & skupinové rezervácie',
+    color:'#8b5cf6', boats:40000, countries:50, destinations:500,
+    founded:2015, hq:'New York, USA',
+    instantBooking:true, mobileApp:true, appDownloads:'200K+', appRating:4.4,
+    commissionOwner:'12–18%', commissionRenter:'5–10%',
+    paymentMethods:['Kreditná karta','PayPal'],
+    messaging:5, bookingEase:4, paymentSecurity:4, reviewQuality:4,
+    b2bFeatures:5, mobileExperience:4, customerSupport:5, ownerTools:4,
+    destinationFilter:3, connectivity:5, languages:3, trustpilot:4.0,
+    badge:'niche', badgeText:'Events Specialist',
+    b2bList:['Firemné eventy (13–1000+ hostí)','Catering integrácia','Entertainment packages','Skupinový manažment','Concierge servis','Same-day charter'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Áno – 24/7 messaging',ok:true},
+      {icon:'⚡',label:'Instant booking',val:'Áno + same-day charter',ok:true},
+      {icon:'📞',label:'Live chat podpora',val:'Áno – 24/7 concierge',ok:true},
+      {icon:'🔔',label:'Push notifikácie',val:'Áno',ok:true},
+      {icon:'📋',label:'Digitálna zmluva',val:'Áno',ok:true},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'100K+ recenzií',ok:true},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'Sailo Guarantee',ok:true},
+    ],
+    notes:'Silný v skupinových a korporátnych eventoch. 24/7 concierge. Kapitán je voliteľný.',
+    destStrength:{mediterranean:3, caribbean:4, northEurope:2, adriatic:2, asia:2, usa:5},
+    regionFocus:'USA (NYC, Miami, Karibik, Grécko)'
+  },
+  {
+    id:'sailingeurope', name:'SailingEurope', tagline:'20+ rokov európskej charterovej expertízy',
+    color:'#1d4ed8', boats:15000, countries:20, destinations:300,
+    founded:2002, hq:'Split, Chorvátsko',
+    instantBooking:false, mobileApp:false, appDownloads:'N/A', appRating:null,
+    commissionOwner:'10–15%', commissionRenter:'0%',
+    paymentMethods:['Kreditná karta','Bankový prevod'],
+    messaging:3, bookingEase:3, paymentSecurity:4, reviewQuality:3,
+    b2bFeatures:4, mobileExperience:2, customerSupport:4, ownerTools:3,
+    destinationFilter:3, connectivity:3, languages:8, trustpilot:4.4,
+    badge:'trad', badgeText:'Traditional',
+    b2bList:['Sieť charterových spoločností','24/7 zákaznícka podpora','Viaceré typy plavidiel','Európsky špecialista','Gulet & Catamaran focus'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Obmedzene – cez agenta',ok:false},
+      {icon:'⚡',label:'Instant booking',val:'Nie – tradičný request',ok:false},
+      {icon:'📞',label:'Live chat podpora',val:'Áno – 24/7 telefón',ok:true},
+      {icon:'🔔',label:'Push notifikácie',val:'Nie – žiadna app',ok:false},
+      {icon:'📋',label:'Digitálna zmluva',val:'Čiastočne',ok:'partial'},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'Tradičné recenzie',ok:'partial'},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'Agentúrna záruka',ok:'partial'},
+    ],
+    notes:'Tradičná charterová agentúra. Silná expertíza, ale bez mobilnej app. Nízka digitálna konektivita.',
+    destStrength:{mediterranean:5, caribbean:1, northEurope:2, adriatic:5, asia:1, usa:1},
+    regionFocus:'Európa (Chorvátsko, Grécko, Turecko, Španielsko)'
+  },
+  {
+    id:'yachttravel', name:'YachtTravel', tagline:'Prémiové jachtárske zážitky',
+    color:'#d97706', boats:12000, countries:60, destinations:130,
+    founded:2010, hq:'Medzinárodné',
+    instantBooking:false, mobileApp:false, appDownloads:'N/A', appRating:null,
+    commissionOwner:'10–15%', commissionRenter:'0%',
+    paymentMethods:['Kreditná karta','Bankový prevod','Wire Transfer'],
+    messaging:2, bookingEase:2, paymentSecurity:4, reviewQuality:3,
+    b2bFeatures:4, mobileExperience:2, customerSupport:3, ownerTools:3,
+    destinationFilter:4, connectivity:2, languages:4, trustpilot:3.8,
+    badge:'niche', badgeText:'Luxury Broker',
+    b2bList:['Broker sieť','Destináčné sprievodcovia','Plánovanie itinerárov','Luxusný charter focus','Karibik & Stredozemie'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Nie – broker sprostredkovanie',ok:false},
+      {icon:'⚡',label:'Instant booking',val:'Nie – broker request',ok:false},
+      {icon:'📞',label:'Live chat podpora',val:'Obmedzene',ok:false},
+      {icon:'🔔',label:'Push notifikácie',val:'Nie',ok:false},
+      {icon:'📋',label:'Digitálna zmluva',val:'Nie – papierová',ok:false},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno – bankový prevod',ok:'partial'},
+      {icon:'⭐',label:'Overené recenzie',val:'Obmedzené',ok:'partial'},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'Brokerská zodpovednosť',ok:'partial'},
+    ],
+    notes:'Broker model – komunikácia prebieha cez sprostredkovateľa, nie priamo. Vhodný pre luxusné chartery.',
+    destStrength:{mediterranean:4, caribbean:5, northEurope:2, adriatic:3, asia:3, usa:3},
+    regionFocus:'Karibik, Stredozemie, Tahiti, Seychely'
+  },
+  {
+    id:'zizoo', name:'Zizoo', tagline:'Digital-first prenájom lodí',
+    color:'#10b981', boats:20000, countries:35, destinations:600,
+    founded:2014, hq:'Berlín, Nemecko',
+    instantBooking:true, mobileApp:true, appDownloads:'150K+', appRating:4.2,
+    commissionOwner:'12–18%', commissionRenter:'5–8%',
+    paymentMethods:['Kreditná karta','PayPal','SEPA'],
+    messaging:4, bookingEase:4, paymentSecurity:4, reviewQuality:4,
+    b2bFeatures:3, mobileExperience:4, customerSupport:3, ownerTools:3,
+    destinationFilter:4, connectivity:4, languages:7, trustpilot:4.0,
+    badge:'new', badgeText:'Acquired 2024',
+    b2bList:['Integrácia charterových spoločností','SEPA platby','Európsky fokus','Borrow A Boat ekosystém'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Áno – in-app messaging',ok:true},
+      {icon:'⚡',label:'Instant booking',val:'Áno',ok:true},
+      {icon:'📞',label:'Live chat podpora',val:'Čiastočne',ok:'partial'},
+      {icon:'🔔',label:'Push notifikácie',val:'Áno',ok:true},
+      {icon:'📋',label:'Digitálna zmluva',val:'Áno',ok:true},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno + SEPA',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'30K+ recenzií',ok:true},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'Zizoo Protection',ok:true},
+    ],
+    notes:'Kúpená firmou Borrow A Boat v marci 2024. Nemecký startup, 27 zamestnancov, silná v EU.',
+    destStrength:{mediterranean:4, caribbean:2, northEurope:5, adriatic:4, asia:2, usa:2},
+    regionFocus:'Európa (Nemecko, Škandinávie, Chorvátsko)'
+  },
+  {
+    id:'samboat', name:'SamBoat', tagline:'Plachtársky & katamarán špecialista',
+    color:'#ef4444', boats:50000, countries:76, destinations:1200,
+    founded:2013, hq:'Bordeaux, Francúzsko',
+    instantBooking:true, mobileApp:true, appDownloads:'300K+', appRating:4.3,
+    commissionOwner:'12–18%', commissionRenter:'5–8%',
+    paymentMethods:['Kreditná karta','PayPal','Bankový prevod'],
+    messaging:4, bookingEase:4, paymentSecurity:4, reviewQuality:4,
+    b2bFeatures:3, mobileExperience:4, customerSupport:3, ownerTools:4,
+    destinationFilter:4, connectivity:4, languages:9, trustpilot:4.1,
+    badge:'eu', badgeText:'FR Origin',
+    b2bList:['Správa flotily','Podpora charterových spoločností','US expanzia 2026','9 jazykov','300K+ ročných plachtárov'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Áno – priama komunikácia',ok:true},
+      {icon:'⚡',label:'Instant booking',val:'Áno – niektoré lode',ok:true},
+      {icon:'📞',label:'Live chat podpora',val:'Čiastočne – email focus',ok:'partial'},
+      {icon:'🔔',label:'Push notifikácie',val:'Áno',ok:true},
+      {icon:'📋',label:'Digitálna zmluva',val:'Áno',ok:true},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'80K+ recenzií',ok:true},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'SamBoat Guarantee',ok:true},
+    ],
+    notes:'Najširšia ponuka plachtárskych lodí. 300K+ ročných plachtárov. Expanzia do USA v 2026.',
+    destStrength:{mediterranean:5, caribbean:3, northEurope:3, adriatic:4, asia:3, usa:2},
+    regionFocus:'Francúzsko, Stredozemie, globálna expanzia'
+  },
+  {
+    id:'borrowaboat', name:'Borrow A Boat', tagline:'Hybridná P2P & charterová platforma',
+    color:'#14b8a6', boats:40000, countries:65, destinations:800,
+    founded:2017, hq:'Londýn, UK',
+    instantBooking:true, mobileApp:true, appDownloads:'200K+', appRating:4.1,
+    commissionOwner:'12–18%', commissionRenter:'5–10%',
+    paymentMethods:['Kreditná karta','PayPal','Bankový prevod'],
+    messaging:4, bookingEase:4, paymentSecurity:4, reviewQuality:3,
+    b2bFeatures:3, mobileExperience:4, customerSupport:3, ownerTools:3,
+    destinationFilter:4, connectivity:3, languages:5, trustpilot:3.9,
+    badge:'new', badgeText:'Zizoo 2024',
+    b2bList:['P2P + komerčný hybrid','Integrácia Zizoo (2024)','UK fokus','Day hire → luxus'],
+    connFeatures:[
+      {icon:'💬',label:'Priame správy',val:'Áno – owner contact',ok:true},
+      {icon:'⚡',label:'Instant booking',val:'Áno – niektoré lode',ok:true},
+      {icon:'📞',label:'Live chat podpora',val:'Obmedzene',ok:'partial'},
+      {icon:'🔔',label:'Push notifikácie',val:'Áno',ok:true},
+      {icon:'📋',label:'Digitálna zmluva',val:'Čiastočne',ok:'partial'},
+      {icon:'💰',label:'Bezpečná platba',val:'Áno',ok:true},
+      {icon:'⭐',label:'Overené recenzie',val:'40K+ recenzií',ok:true},
+      {icon:'🛡️',label:'Ochrana zákazníka',val:'Čiastočne',ok:'partial'},
+    ],
+    notes:'Kúpila Zizoo v marci 2024. UK-based. Day hire až po luxusné jachty. Hybridný model.',
+    destStrength:{mediterranean:3, caribbean:3, northEurope:5, adriatic:3, asia:3, usa:3},
+    regionFocus:'UK, Severná Európa, Karibik'
+  }
+];
+
+const regions = [
+  {key:'mediterranean', label:'Stredozemie'},
+  {key:'caribbean', label:'Karibik'},
+  {key:'northEurope', label:'Severná Európa'},
+  {key:'adriatic', label:'Jadranské more'},
+  {key:'asia', label:'Ázia'},
+  {key:'usa', label:'USA'},
+];
+
+const insights = [
+  {
+    icon:'🔀', title:'Trhová konsolidácia',
+    items:[
+      'GetMyBoat + Boatsetter zlúčenie (jan 2026) — 180K+ lodí',
+      'Zizoo kúpená firmou Borrow A Boat (mar 2024)',
+      'Click&Boat kúpila Nautal (2020) — EU dominancia',
+      'Trh smeruje k 3–4 globálnym lídrom',
+      'Regionálni hráči pod tlakom z objemu veľkých platforiem',
+    ]
+  },
+  {
+    icon:'📱', title:'Mobilná revolúcia',
+    items:[
+      'Click&Boat: 2.5M stiahnutí app (4.5★)',
+      'Boatsetter (GetMyBoat): 1.2M stiahnutí (5.0★)',
+      'SamBoat: 300K+ stiahnutí — rast 40%/rok',
+      'Platformy bez mobilnej app strácajú podiel (SailingEurope, YachtTravel)',
+      'Mobile-first UX = nový štandard v odvetví',
+    ]
+  },
+  {
+    icon:'⚡', title:'Instant booking trend',
+    items:[
+      'Väčšina platforiem má instant booking v 2026',
+      'Request-based model = strata zákazníkov',
+      'Sailo: same-day charter rezervácie',
+      'GetMyBoat Direct Booking: 1.5–3% vs 14.5% štandardná provízia',
+      'Zákazníci očakávajú potvrdenie do minút, nie hodín',
+    ]
+  },
+  {
+    icon:'💳', title:'Platobné inovácie',
+    items:[
+      'Click&Boat ako prvý zaviedol Klarna BNPL',
+      'GetMyBoat: Direct Booking s výrazne nižšou províziou',
+      'SEPA platby rastú v Európe (Zizoo)',
+      'Crypto platby — zatiaľ žiadna veľká platforma',
+      'Escrow model = štandard pre bezpečné transakcie',
+    ]
+  },
+  {
+    icon:'🌍', title:'Globálna expanzia',
+    items:[
+      'SamBoat expanzia do USA 2026',
+      'GetMyBoat: 184 krajín — takmer globálne pokrytie',
+      'Ázia-Pacifik: nedostatočne obslúžený trh',
+      'Karibik: GetMyBoat + Sailo dominujú',
+      'Severná Európa: Zizoo + Borrow A Boat = silní',
+    ]
+  },
+  {
+    icon:'🤝', title:'B2B ekosystém',
+    items:[
+      'Sailo: korporátne eventy pre 13–1000+ ľudí',
+      'GetMyBoat: captain network + fleet management API',
+      'Click&Boat: affiliate program 6% pre firmy',
+      'SailingEurope: tradičná B2B sieť, chýba digitalizácia',
+      'B2B segment rastie rýchlejšie ako B2C',
+    ]
+  },
+  {
+    icon:'📊', title:'Trhový kontext',
+    items:[
+      'Globálny trh prenájmu lodí = €33 miliárd',
+      'GetMyBoat: $160M+ ročných príjmov, 25-30% rast/rok',
+      'Pandémia urýchlila digitalizáciu o 5+ rokov',
+      'Priemerná cena charter týždennej jachty = €3-15K',
+      'Najrýchlejšie rastúci segment: day charter & skippered',
+    ]
+  },
+  {
+    icon:'🔮', title:'Budúcnosť 2026–2028',
+    items:[
+      'AI-powered pricing a odporúčania lodí',
+      'Blockchain smart contracts pre charterové zmluvy',
+      'Integrované cestovné poistenie v rezervačnom procese',
+      'Elektrické lode — nový segment na platformách',
+      'Virtual reality prehliadky lodí pred rezerváciou',
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function fmtNum(n){
+  if(n>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(n>=1000) return (n/1000).toFixed(0)+'K';
+  return String(n);
+}
+
+function scoreColor(s){
+  if(s>=5) return '#10b981';
+  if(s>=4) return '#3b82f6';
+  if(s>=3) return '#f59e0b';
+  return '#ef4444';
+}
+
+function scoreClass(s){
+  if(s>=5) return 'score-5';
+  if(s>=4) return 'score-4';
+  if(s>=3) return 'score-3';
+  return 'score-2';
+}
+
+function stars(n){
+  if(!n) return '—';
+  const full = Math.floor(n);
+  const half = n%1>=0.5?1:0;
+  return '★'.repeat(full)+( half?'½':'')+' '+n.toFixed(1);
+}
+
+function dotScore(score, max=5, color='currentColor'){
+  let h='<div class="score-dots" style="color:'+color+'">';
+  for(let i=1;i<=max;i++){
+    h+=`<div class="dot${i<=score?' filled':''}" style="${i<=score?'background:'+color:''}"></div>`;
+  }
+  return h+'</div>';
+}
+
+function calcOverall(p){
+  return ((p.connectivity+p.bookingEase+p.paymentSecurity+p.reviewQuality+p.b2bFeatures+p.mobileExperience+p.customerSupport+p.ownerTools)/8).toFixed(1);
+}
+
+// ══════════════════════════════════════════════
+// RENDER OVERVIEW CARDS
+// ══════════════════════════════════════════════
+function renderCards(filter='all'){
+  const grid=document.getElementById('cardsGrid');
+  let filtered=platforms;
+  if(filter==='instant') filtered=platforms.filter(p=>p.instantBooking);
+  if(filter==='mobile') filtered=platforms.filter(p=>p.mobileApp);
+  if(filter==='b2b') filtered=platforms.filter(p=>p.b2bFeatures>=4);
+  if(filter==='eu') filtered=platforms.filter(p=>p.badge==='eu'||['boataround','sailingeurope','zizoo','samboat'].includes(p.id));
+  grid.innerHTML=filtered.map(p=>`
+    <div class="platform-card fade-up" data-id="${p.id}" onclick="openModal('${p.id}')">
+      <div class="card-accent" style="background:${p.color}"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <div class="card-icon" style="background:${p.color}22">${p.id==='getmyboat'?'⚓':p.id==='clickandboat'?'⛵':p.id==='boataround'?'🚢':p.id==='sailo'?'⛵':p.id==='sailingeurope'?'⛵':p.id==='yachttravel'?'🛥️':p.id==='zizoo'?'⚓':p.id==='samboat'?'⛵':'🚢'}</div>
+          <div class="card-title">
+            <h3>${p.name}</h3>
+            <p>${p.tagline}</p>
+            <span class="card-badge badge-${p.badge}">${p.badgeText}</span>
+          </div>
+        </div>
+        <div class="card-metrics">
+          <div class="metric"><strong style="color:${p.color}">${fmtNum(p.boats)}</strong><span>lodí</span></div>
+          <div class="metric"><strong style="color:${p.color}">${p.countries}</strong><span>krajín</span></div>
+          <div class="metric"><strong style="color:${scoreColor(p.connectivity)}">${p.connectivity}/5</strong><span>konektivita</span></div>
+        </div>
+        <div class="connectivity-row">
+          <span class="conn-label" style="font-size:.7rem">Konektivita</span>
+          <div class="conn-bar-wrap"><div class="conn-bar" style="width:${p.connectivity*20}%;background:linear-gradient(90deg,${p.color},${scoreColor(p.connectivity)})"></div></div>
+          <span class="conn-score" style="color:${scoreColor(p.connectivity)}">${p.connectivity}/5</span>
+        </div>
+        <div class="connectivity-row">
+          <span class="conn-label" style="font-size:.7rem">B2B</span>
+          <div class="conn-bar-wrap"><div class="conn-bar" style="width:${p.b2bFeatures*20}%;background:${p.color}"></div></div>
+          <span class="conn-score" style="color:${p.color}">${p.b2bFeatures}/5</span>
+        </div>
+        <div class="connectivity-row">
+          <span class="conn-label" style="font-size:.7rem">Celkové</span>
+          <div class="conn-bar-wrap"><div class="conn-bar" style="width:${calcOverall(p)/5*100}%;background:${p.color}"></div></div>
+          <span class="conn-score" style="color:${p.color}">${calcOverall(p)}</span>
+        </div>
+        <div class="card-pills">
+          ${p.instantBooking?'<span class="pill green">⚡ Instant</span>':'<span class="pill">Request-based</span>'}
+          ${p.mobileApp?'<span class="pill blue">📱 App</span>':''}
+          ${p.trustpilot>=4.3?'<span class="pill yellow">★ '+p.trustpilot+'</span>':'<span class="pill">★ '+p.trustpilot+'</span>'}
+          <span class="pill">${p.languages} jazykov</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER CONNECTIVITY
+// ══════════════════════════════════════════════
+function renderConnectivity(){
+  // Bars
+  const sorted=[...platforms].sort((a,b)=>b.connectivity-a.connectivity);
+  document.getElementById('connBars').innerHTML=sorted.map(p=>`
+    <div class="bar-row">
+      <div class="bar-name">${p.name}</div>
+      <div class="bar-outer"><div class="bar-inner" style="width:${p.connectivity*20}%;background:linear-gradient(90deg,${p.color},${scoreColor(p.connectivity)})"></div></div>
+      <div class="bar-val" style="color:${scoreColor(p.connectivity)}">${p.connectivity}/5 ${p.connectivity===5?'🏆':p.connectivity>=4?'✅':p.connectivity>=3?'⚠️':'❌'}</div>
+    </div>
+  `).join('');
+
+  // Detail cards
+  document.getElementById('connGrid').innerHTML=platforms.map(p=>`
+    <div class="conn-card">
+      <div class="conn-card-header">
+        <div>
+          <div class="conn-card-name" style="color:${p.color}">${p.name}</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:2px">${p.hq}</div>
+        </div>
+        <span class="conn-score-badge ${scoreClass(p.connectivity)}">${p.connectivity}/5</span>
+      </div>
+      ${p.connFeatures.map(f=>`
+        <div class="conn-feature">
+          <div class="conn-feature-icon">${f.icon}</div>
+          <div class="conn-feature-text"><strong>${f.label}</strong><br>${f.val}</div>
+          <div>${f.ok===true?'<span class="feature-yes">✓</span>':f.ok==='partial'?'<span class="feature-partial">◑</span>':'<span class="feature-no">✗</span>'}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER TABLE
+// ══════════════════════════════════════════════
+let sortCol='connectivity', sortDir='desc';
+function renderTable(){
+  const sorted=[...platforms].sort((a,b)=>{
+    let va=a[sortCol], vb=b[sortCol];
+    if(typeof va==='string') return sortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+    return sortDir==='asc'?va-vb:vb-va;
+  });
+  document.getElementById('tableBody').innerHTML=sorted.map(p=>`
+    <tr onclick="openModal('${p.id}')" style="cursor:pointer">
+      <td><div class="td-platform"><div class="td-dot" style="background:${p.color}"></div>${p.name}</div></td>
+      <td class="td-num">${fmtNum(p.boats)}</td>
+      <td class="td-num">${p.countries}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">${dotScore(p.connectivity,5,p.color)}<span style="font-weight:700;color:${scoreColor(p.connectivity)}">${p.connectivity}</span></div></td>
+      <td class="td-check">${p.instantBooking?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>'}</td>
+      <td class="td-check">${p.mobileApp?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>'}</td>
+      <td><span class="stars">${stars(p.trustpilot)}</span></td>
+      <td style="font-size:.78rem">${p.commissionOwner}</td>
+      <td><div style="display:flex;align-items:center;gap:6px">${dotScore(p.b2bFeatures,5,p.color)}</div></td>
+      <td><div style="display:flex;align-items:center;gap:6px">${dotScore(p.messaging,5,p.color)}</div></td>
+    </tr>
+  `).join('');
+}
+
+function initTable(){
+  document.querySelectorAll('#mainTable th.sortable').forEach(th=>{
+    th.addEventListener('click',()=>{
+      const col=th.dataset.col;
+      if(sortCol===col) sortDir=sortDir==='asc'?'desc':'asc';
+      else{sortCol=col;sortDir='desc';}
+      document.querySelectorAll('#mainTable th').forEach(t=>{t.classList.remove('asc','desc')});
+      th.classList.add(sortDir);
+      renderTable();
+    });
+  });
+  // set default sort indicator
+  document.querySelector('#mainTable th[data-col="connectivity"]').classList.add('desc');
+}
+
+// ══════════════════════════════════════════════
+// RENDER RADAR CHARTS
+// ══════════════════════════════════════════════
+const radarLabels=['Messaging','Booking','Payment','Reviews','B2B','Mobile','Support','Owner Tools'];
+function renderRadar(){
+  document.getElementById('radarGrid').innerHTML=platforms.map(p=>`
+    <div class="radar-card">
+      <h3 style="color:${p.color}">${p.name}</h3>
+      <p>${p.tagline}</p>
+      <div class="radar-wrap"><canvas id="radar-${p.id}"></canvas></div>
+      <div style="margin-top:10px;font-size:.72rem;color:var(--muted);text-align:center">
+        Celkové: <strong style="color:${scoreColor(calcOverall(p))}">${calcOverall(p)}/5</strong>
+      </div>
+    </div>
+  `).join('');
+
+  platforms.forEach(p=>{
+    const ctx=document.getElementById('radar-'+p.id).getContext('2d');
+    const data=[p.messaging,p.bookingEase,p.paymentSecurity,p.reviewQuality,p.b2bFeatures,p.mobileExperience,p.customerSupport,p.ownerTools];
+    new Chart(ctx,{
+      type:'radar',
+      data:{
+        labels:radarLabels,
+        datasets:[{
+          data,
+          backgroundColor:p.color+'33',
+          borderColor:p.color,
+          borderWidth:2,
+          pointBackgroundColor:p.color,
+          pointRadius:3,
+        }]
+      },
+      options:{
+        responsive:true,
+        plugins:{legend:{display:false}},
+        scales:{r:{
+          min:0,max:5,ticks:{stepSize:1,display:false},
+          grid:{color:'rgba(255,255,255,.08)'},
+          angleLines:{color:'rgba(255,255,255,.08)'},
+          pointLabels:{color:'#8899aa',font:{size:9}}
+        }}
+      }
+    });
+  });
+}
+
+// ══════════════════════════════════════════════
+// RENDER B2B
+// ══════════════════════════════════════════════
+function renderB2B(){
+  document.getElementById('b2bGrid').innerHTML=platforms.map(p=>`
+    <div class="b2b-card">
+      <div class="b2b-header">
+        <div class="b2b-icon" style="background:${p.color}22">${p.id==='sailo'?'🎉':p.id==='getmyboat'?'🌍':p.id==='clickandboat'?'🏢':p.id==='sailingeurope'?'⛵':'🏗️'}</div>
+        <div>
+          <div style="font-weight:700;color:${p.color}">${p.name}</div>
+          <div style="font-size:.7rem;color:var(--muted)">${p.hq}</div>
+        </div>
+      </div>
+      <div class="b2b-score-row">
+        <span class="b2b-score-label">B2B skóre</span>
+        <div class="b2b-bar"><div class="b2b-bar-fill" style="width:${p.b2bFeatures*20}%;background:${p.color};height:6px;border-radius:99px"></div></div>
+        <span style="font-size:.75rem;font-weight:700;color:${scoreColor(p.b2bFeatures)};margin-left:8px;width:24px">${p.b2bFeatures}/5</span>
+      </div>
+      <div class="b2b-score-row">
+        <span class="b2b-score-label">Owner tools</span>
+        <div class="b2b-bar"><div class="b2b-bar-fill" style="width:${p.ownerTools*20}%;background:${p.color};height:6px;border-radius:99px"></div></div>
+        <span style="font-size:.75rem;font-weight:700;color:${scoreColor(p.ownerTools)};margin-left:8px;width:24px">${p.ownerTools}/5</span>
+      </div>
+      <div class="b2b-features-list">
+        ${p.b2bList.map(f=>`<div class="b2b-feat">${f}</div>`).join('')}
+      </div>
+      <div style="margin-top:12px;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border);padding-top:10px">
+        Provízia (vlastník): <strong style="color:var(--text)">${p.commissionOwner}</strong>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER PAYMENTS
+// ══════════════════════════════════════════════
+function renderPayments(){
+  document.getElementById('paymentGrid').innerHTML=platforms.map(p=>`
+    <div class="payment-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-weight:700;color:${p.color}">${p.name}</div>
+        <span class="conn-score-badge ${scoreClass(p.paymentSecurity)}">${p.paymentSecurity}/5</span>
+      </div>
+      <div class="fee-row"><span class="fee-label">Provízia vlastník</span><span class="fee-val">${p.commissionOwner}</span></div>
+      <div class="fee-row"><span class="fee-label">Provízia zákazník</span><span class="fee-val">${p.commissionRenter}</span></div>
+      <div class="fee-row"><span class="fee-label">Instant booking</span><span class="fee-val">${p.instantBooking?'✅ Áno':'❌ Nie'}</span></div>
+      <div class="fee-row"><span class="fee-label">Bezpečnosť platby</span><span class="fee-val" style="color:${scoreColor(p.paymentSecurity)}">${p.paymentSecurity}/5</span></div>
+      <div class="payment-methods-row">
+        ${p.paymentMethods.map(m=>`<span class="pm-tag">${m}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER DESTINATIONS
+// ══════════════════════════════════════════════
+function renderDestinations(){
+  const sortedC=[...platforms].sort((a,b)=>b.countries-a.countries);
+  const maxC=sortedC[0].countries;
+  document.getElementById('countriesBars').innerHTML=sortedC.map(p=>`
+    <div class="bar-row">
+      <div class="bar-name">${p.name}</div>
+      <div class="bar-outer"><div class="bar-inner" style="width:${p.countries/maxC*100}%;background:${p.color}"></div></div>
+      <div class="bar-val" style="color:${p.color}">${p.countries} krajín</div>
+    </div>
+  `).join('');
+
+  const sortedD=[...platforms].sort((a,b)=>b.destinations-a.destinations);
+  const maxD=sortedD[0].destinations;
+  document.getElementById('destinationsBars').innerHTML=sortedD.map(p=>`
+    <div class="bar-row">
+      <div class="bar-name">${p.name}</div>
+      <div class="bar-outer"><div class="bar-inner" style="width:${p.destinations/maxD*100}%;background:${p.color}"></div></div>
+      <div class="bar-val" style="color:${p.color}">${fmtNum(p.destinations)} dest.</div>
+    </div>
+  `).join('');
+
+  document.getElementById('destRegions').innerHTML=regions.map(r=>`
+    <div class="dest-region">
+      <h4>${r.label}</h4>
+      ${[...platforms].sort((a,b)=>(b.destStrength[r.key]||0)-(a.destStrength[r.key]||0)).map(p=>`
+        <div class="dest-platform-row">
+          <span style="color:${p.color};font-weight:600;font-size:.75rem">${p.name}</span>
+          <div class="dest-strength" style="color:${p.color}">
+            ${[1,2,3,4,5].map(i=>`<div class="dest-block${i<=(p.destStrength[r.key]||0)?' on':''}" style="${i<=(p.destStrength[r.key]||0)?'background:'+p.color:''}"></div>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER INSIGHTS
+// ══════════════════════════════════════════════
+function renderInsights(){
+  document.getElementById('insightsGrid').innerHTML=insights.map(i=>`
+    <div class="insight-card">
+      <h3><span class="insight-icon">${i.icon}</span>${i.title}</h3>
+      <ul class="insight-list">${i.items.map(it=>`<li>${it}</li>`).join('')}</ul>
+    </div>
+  `).join('');
+
+  const sorted=[...platforms].sort((a,b)=>parseFloat(calcOverall(b))-parseFloat(calcOverall(a)));
+  const maxO=parseFloat(calcOverall(sorted[0]));
+  document.getElementById('overallBars').innerHTML=sorted.map(p=>`
+    <div class="bar-row">
+      <div class="bar-name">${p.name}</div>
+      <div class="bar-outer"><div class="bar-inner" style="width:${parseFloat(calcOverall(p))/maxO*100}%;background:linear-gradient(90deg,${p.color},${scoreColor(parseFloat(calcOverall(p)))})"></div></div>
+      <div class="bar-val" style="color:${scoreColor(parseFloat(calcOverall(p)))}">${calcOverall(p)}/5</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// COMPARE TOOL
+// ══════════════════════════════════════════════
+let compareSelected=[];
+function renderComparePicker(){
+  document.getElementById('comparePlatformBtns').innerHTML=platforms.map(p=>`
+    <button onclick="toggleCompare('${p.id}')" id="cpbtn-${p.id}" style="background:${compareSelected.includes(p.id)?p.color:'var(--card)'};border:1px solid ${compareSelected.includes(p.id)?p.color:'var(--border)'};color:${compareSelected.includes(p.id)?'#fff':'var(--muted)'};padding:6px 14px;border-radius:99px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s">${p.name}</button>
+  `).join('');
+  document.getElementById('compareCount').textContent=compareSelected.length;
+  document.getElementById('compareChips').innerHTML=compareSelected.map(id=>{
+    const p=platforms.find(x=>x.id===id);
+    return`<span class="compare-chip"><span style="width:8px;height:8px;border-radius:50%;background:${p.color};display:inline-block"></span>${p.name}<span class="chip-remove" onclick="toggleCompare('${id}')">✕</span></span>`;
+  }).join('');
+  document.getElementById('compareBtn').disabled=compareSelected.length<2;
+}
+function toggleCompare(id){
+  if(compareSelected.includes(id)){
+    compareSelected=compareSelected.filter(x=>x!==id);
+  } else if(compareSelected.length<4){
+    compareSelected.push(id);
+  }
+  renderComparePicker();
+}
+
+document.getElementById('compareBtn').addEventListener('click',()=>{
+  const sel=compareSelected.map(id=>platforms.find(p=>p.id===id));
+  const rows=[
+    {label:'Počet lodí', key:'boats', fmt:fmtNum},
+    {label:'Krajiny', key:'countries'},
+    {label:'Destinácie', key:'destinations', fmt:fmtNum},
+    {label:'Konektivita', key:'connectivity'},
+    {label:'Messaging', key:'messaging'},
+    {label:'Instant booking', key:'instantBooking', fmt:v=>v?'✅ Áno':'❌ Nie'},
+    {label:'Mobilná app', key:'mobileApp', fmt:v=>v?'✅ Áno':'❌ Nie'},
+    {label:'Trustpilot', key:'trustpilot', fmt:v=>v?v.toFixed(1)+'★':'—'},
+    {label:'Booking ease', key:'bookingEase'},
+    {label:'Bezpečnosť platieb', key:'paymentSecurity'},
+    {label:'Recenzie', key:'reviewQuality'},
+    {label:'B2B skóre', key:'b2bFeatures'},
+    {label:'Mobilný zážitok', key:'mobileExperience'},
+    {label:'Zákaznícka podpora', key:'customerSupport'},
+    {label:'Owner tools', key:'ownerTools'},
+    {label:'Prov. vlastník', key:'commissionOwner'},
+    {label:'Prov. zákazník', key:'commissionRenter'},
+    {label:'Celkové skóre', key:'_overall'},
+  ];
+
+  const winners={};
+  rows.forEach(r=>{
+    if(r.key==='_overall'){
+      const vals=sel.map(p=>parseFloat(calcOverall(p)));
+      const max=Math.max(...vals);
+      winners[r.key]=sel.filter((p,i)=>vals[i]===max).map(p=>p.id);
+    } else if(['boats','countries','destinations','connectivity','messaging','bookingEase','paymentSecurity','reviewQuality','b2bFeatures','mobileExperience','customerSupport','ownerTools','trustpilot'].includes(r.key)){
+      const vals=sel.map(p=>p[r.key]||0);
+      const max=Math.max(...vals);
+      winners[r.key]=sel.filter((p,i)=>vals[i]===max).map(p=>p.id);
+    }
+  });
+
+  document.getElementById('compareResult').innerHTML=`
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead><tr>
+          <th>Metrika</th>
+          ${sel.map(p=>`<th style="color:${p.color}">${p.name}</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${rows.map(r=>`
+            <tr>
+              <td>${r.label}</td>
+              ${sel.map(p=>{
+                let val;
+                if(r.key==='_overall') val=calcOverall(p);
+                else val=p[r.key];
+                const fmt=r.fmt||String;
+                const isWinner=winners[r.key]&&winners[r.key].includes(p.id);
+                return`<td class="${isWinner?'winner':''}" style="${isWinner?'color:'+p.color:''}">${fmt(val)}</td>`;
+              }).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+});
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function openModal(id){
+  const p=platforms.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('modalTitle').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:40px;height:40px;border-radius:10px;background:${p.color}22;display:flex;align-items:center;justify-content:center;font-size:1.3rem">${p.id==='getmyboat'?'⚓':'⛵'}</div>
+      <div>
+        <div style="font-weight:800;font-size:1.1rem;color:${p.color}">${p.name}</div>
+        <div style="font-size:.75rem;color:var(--muted)">${p.tagline}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalBody').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px">
+      <div class="metric" style="background:var(--bg3)"><strong style="color:${p.color}">${fmtNum(p.boats)}</strong><span>Lodí</span></div>
+      <div class="metric" style="background:var(--bg3)"><strong style="color:${p.color}">${p.countries}</strong><span>Krajín</span></div>
+      <div class="metric" style="background:var(--bg3)"><strong style="color:${scoreColor(p.connectivity)}">${p.connectivity}/5</strong><span>Konektivita</span></div>
+      <div class="metric" style="background:var(--bg3)"><strong>${p.founded}</strong><span>Rok vzniku</span></div>
+      <div class="metric" style="background:var(--bg3)"><strong>${p.trustpilot}★</strong><span>Trustpilot</span></div>
+      <div class="metric" style="background:var(--bg3)"><strong>${calcOverall(p)}</strong><span>Celkové</span></div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px">Hodnotenie dimenzií</div>
+      ${[
+        ['Messaging', p.messaging],
+        ['Booking Ease', p.bookingEase],
+        ['Payment Security', p.paymentSecurity],
+        ['Review Quality', p.reviewQuality],
+        ['B2B Features', p.b2bFeatures],
+        ['Mobile Experience', p.mobileExperience],
+        ['Customer Support', p.customerSupport],
+        ['Owner Tools', p.ownerTools],
+      ].map(([lbl,val])=>`
+        <div class="connectivity-row">
+          <span class="conn-label" style="font-size:.74rem">${lbl}</span>
+          <div class="conn-bar-wrap"><div class="conn-bar" style="width:${val*20}%;background:${p.color}"></div></div>
+          <span class="conn-score" style="color:${scoreColor(val)}">${val}/5</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px">Platobné metódy</div>
+      <div class="payment-methods-row">${p.paymentMethods.map(m=>`<span class="pm-tag">${m}</span>`).join('')}</div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px">B2B Funkcie</div>
+      <div class="b2b-features-list">${p.b2bList.map(f=>`<div class="b2b-feat">${f}</div>`).join('')}</div>
+    </div>
+
+    <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;font-size:.78rem;color:var(--muted);border:1px solid var(--border)">
+      <strong style="color:var(--text);display:block;margin-bottom:4px">📝 Poznámky</strong>
+      ${p.notes}
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      ${p.instantBooking?'<span class="pill green">⚡ Instant booking</span>':'<span class="pill">Request-based</span>'}
+      ${p.mobileApp?`<span class="pill blue">📱 App ${p.appDownloads} (${p.appRating}★)</span>`:'<span class="pill" style="color:var(--red)">Bez mobilnej app</span>'}
+      <span class="pill">${p.languages} jazykov</span>
+      <span class="pill">${p.regionFocus}</span>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click',()=>document.getElementById('modalOverlay').classList.remove('open'));
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)document.getElementById('modalOverlay').classList.remove('open');});
+
+// ══════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════
+const tabRendered={};
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    const id=tab.dataset.panel;
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+id).classList.add('active');
+    if(!tabRendered[id]){
+      tabRendered[id]=true;
+      if(id==='connectivity') renderConnectivity();
+      if(id==='table'){renderTable();initTable();}
+      if(id==='radar') renderRadar();
+      if(id==='b2b') renderB2B();
+      if(id==='payments') renderPayments();
+      if(id==='destinations') renderDestinations();
+      if(id==='insights') renderInsights();
+      if(id==='compare') renderComparePicker();
+    }
+  });
+});
+
+// ══════════════════════════════════════════════
+// OVERVIEW FILTERS
+// ══════════════════════════════════════════════
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCards(btn.dataset.filter);
+  });
+});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+renderCards();
+tabRendered['overview']=true;
+</script>
+</body>
+</html>
